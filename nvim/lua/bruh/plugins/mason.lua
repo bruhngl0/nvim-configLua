@@ -65,7 +65,6 @@ return {
 			vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
 		end
 
-		local lspconfig = require("lspconfig")
 		local cmp_nvim_lsp = require("cmp_nvim_lsp")
 
 		-- Build enhanced capabilities with nvim-cmp support
@@ -248,7 +247,6 @@ return {
 							rangeVariableTypes = true,
 						},
 						analyses = {
-							fieldalignment = true,
 							nilness = true,
 							unusedparams = true,
 							unusedwrite = true,
@@ -262,7 +260,6 @@ return {
 					},
 				},
 			},
-
 			lua_ls = {
 				settings = {
 					Lua = {
@@ -409,7 +406,9 @@ return {
 
 			lexical = {
 				cmd = { vim.fn.expand("~/.local/share/nvim/mason/bin/lexical"), "server" },
-				root_dir = lspconfig.util.root_pattern({ "mix.exs" }),
+				root_dir = function(fname)
+					return vim.fs.root(fname, { "mix.exs" })
+				end,
 				server_capabilities = {
 					completionProvider = vim.NIL,
 					definitionProvider = true,
@@ -466,7 +465,6 @@ return {
 		end, vim.tbl_keys(servers))
 
 		-- Setup Mason
-		-- Setup Mason
 		require("mason").setup({
 			ui = {
 				border = "rounded",
@@ -505,13 +503,28 @@ return {
 			run_on_start = true,
 		})
 
-		-- Configure and setup each LSP server
+		-- Configure and setup each LSP server using NEW vim.lsp.config API
 		for name, config in pairs(servers) do
 			-- Merge capabilities and on_attach into each server config
 			config.capabilities = vim.tbl_deep_extend("force", {}, capabilities, config.capabilities or {})
 			config.on_attach = config.on_attach or on_attach
 
-			lspconfig[name].setup(config)
+			-- Use the new vim.lsp.config API instead of lspconfig[name].setup()
+			vim.lsp.config(name, config)
+		end
+
+		-- Enable the configured servers. vim.lsp.config() alone never starts anything, and
+		-- automatic_enable is patched out above, so without this no LSP attaches at all.
+		-- Only servers whose binary is installed are enabled (avoids "cmd not executable" noise).
+		-- ruff is skipped here: nvim-lint already runs it as the Python linter (linting.lua).
+		local skip_enable = { ruff = true }
+		for name in pairs(servers) do
+			local resolved = vim.lsp.config[name]
+			local cmd = resolved and resolved.cmd
+			local installed = type(cmd) ~= "table" or vim.fn.executable(cmd[1]) == 1
+			if not skip_enable[name] and installed then
+				vim.lsp.enable(name)
+			end
 		end
 
 		require("lsp_lines").setup()

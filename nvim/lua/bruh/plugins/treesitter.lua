@@ -18,10 +18,10 @@ return {
 				enable = true,
 			},
 			indent = { enable = true },
-			autotag = {
-				enable = true,
-			},
+			-- autotag is configured by its own setup() in the dependency above;
+			-- enabling it here too is deprecated and prints a warning on every TS/JSX file.
 			ensure_installed = {
+				"python",
 				"json",
 				"javascript",
 				"typescript",
