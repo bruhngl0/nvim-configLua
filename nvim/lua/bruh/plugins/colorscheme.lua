@@ -21,6 +21,47 @@ return {
 			})
 		end,
 	},
+
+	{
+		"sainnhe/everforest",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			vim.g.everforest_background = "soft" -- hard, medium, soft
+			vim.g.everforest_better_performance = 1
+			vim.cmd([[colorscheme everforest]])
+			vim.o.background = "light"
+		end,
+	},
+
+	-- In your lazy.nvim or packer config
+	{
+		"catppuccin/nvim",
+		name = "catppuccin",
+		priority = 1000,
+		config = function()
+			require("catppuccin").setup({
+				flavour = "latte", -- latte, frappe, macchiato, mocha
+				transparent_background = false,
+				term_colors = true,
+				styles = {
+					comments = { "italic" },
+					functions = { "bold" },
+				},
+			})
+			vim.cmd.colorscheme("catppuccin")
+		end,
+	},
+
+	{
+		"EdenEast/nightfox.nvim",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			vim.cmd("colorscheme dawnfox") -- light variant
+		end,
+	},
+
 	"eldritch-theme/eldritch.nvim",
 	"ellisonleao/gruvbox.nvim",
 	"jesseleite/nvim-noirbuddy",
